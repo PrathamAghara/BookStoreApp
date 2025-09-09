@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import toast from "react-hot-toast";
+import axios from "axios";
 
 function Login() {
   const {
@@ -8,7 +10,33 @@ function Login() {
     handleSubmit,
     formState: { errors },
   } = useForm();
-  const onSubmit = (dialog) => console.log(dialog);
+  const onSubmit = async (data) => {
+    const userInfo = {
+      fullname: data.fullname,
+      email: data.email,
+      password: data.password,
+    };
+    await axios
+      .post("http://localhost:4001/user/login", userInfo)
+      .then((res) => {
+        console.log(res.data);
+        if (res.data) {
+          toast.success("loggdin Successfully");
+          document.getElementById("model").colse();
+          setTimeout(() => {
+            window.location.reload();
+            localStorage.setItem("Users", JSON.stringify(res.data.user));
+          }, 2000);
+        }
+      })
+      .catch((err) => {
+        if (err.response) {
+          console.log(err);
+          toast.error("Error: " + err.response.data.message);
+          setTimeout(() => {}, 3000);
+        }
+      });
+  };
 
   return (
     <>
@@ -17,13 +45,14 @@ function Login() {
           <div className="modal-box">
             <form onSubmit={handleSubmit(onSubmit)} method="dialog">
               {/* if there is a button in form, it will close the modal */}
-               {/* Close button */}
-                <Link
-                  to="/"
-                  className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-                >
-                  ✕
-                </Link>
+              {/* Close button */}
+              <Link
+                to="/"
+                className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+                onClick={() => document.getElementById("my_modal_3").colse()}
+              >
+                ✕
+              </Link>
               <h3 className="font-bold text-lg">Login</h3>
               <div className="mt-4 space-y-4">
                 <label className="label">Email :</label>
@@ -58,7 +87,8 @@ function Login() {
                 <br />
               </div>
               <div className="mt-4 flex justify-between items-center">
-                <button className="btn btn-outline btn-dark text-white rounded-md">
+                <button className="btn btn-outline btn-dark text-white rounded-md"
+                onClick={() => document.getElementById("my_modal_3").colse()}>
                   Login
                 </button>
                 <p>
@@ -69,7 +99,6 @@ function Login() {
                   >
                     Signup
                   </Link>{" "}
-                  
                 </p>
               </div>
             </form>
