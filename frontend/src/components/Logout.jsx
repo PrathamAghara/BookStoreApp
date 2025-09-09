@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 
 function Logout() {
   const [authUser, SetAuthUser] = useAuth();
- console.log(authUser,SetAuthUser);
+  console.log(authUser, SetAuthUser);
   const handleLogout = () => {
     try {
       SetAuthUser({
@@ -13,15 +13,15 @@ function Logout() {
       });
       localStorage.removeItem("Users");
       toast.success("Logout successfully");
+
       setTimeout(() => {
         window.location.reload();
-      }, 1000);
-    }
-     catch (error) {
+      }, 3000);
+    } catch (error) {
       toast.error("Error: " + error);
       setTimeout(() => {}, 2000);
     }
-  }; 
+  };
   return (
     <div>
       <button

@@ -1,18 +1,25 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import axios from "axios";
+import { useAuth } from "../contaxt/AuthProvider";
 
 function Login() {
+  const [authUser, setAuthUser] = useAuth();
+  console.log(authUser, setAuthUser);
+
+  const location = useLocation();
+  const navigate = useNavigate();
+  const from = location.state?.from?.pathname || "/";
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm();
+
   const onSubmit = async (data) => {
     const userInfo = {
-      fullname: data.fullname,
       email: data.email,
       password: data.password,
     };
@@ -21,19 +28,20 @@ function Login() {
       .then((res) => {
         console.log(res.data);
         if (res.data) {
-          toast.success("loggdin Successfully");
-          document.getElementById("model").colse();
+          toast.success("Login Successfully");
+          navigate(from, { replace: true });
+          document.getElementById("my_modal_3").close();
           setTimeout(() => {
             window.location.reload();
             localStorage.setItem("Users", JSON.stringify(res.data.user));
-          }, 2000);
+          }, 1000);
         }
       })
       .catch((err) => {
         if (err.response) {
           console.log(err);
           toast.error("Error: " + err.response.data.message);
-          setTimeout(() => {}, 3000);
+          setTimeout(() => {}, 2000);
         }
       });
   };
@@ -49,7 +57,7 @@ function Login() {
               <Link
                 to="/"
                 className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-                onClick={() => document.getElementById("my_modal_3").colse()}
+                onClick={() => document.getElementById("my_modal_3").close()}
               >
                 ✕
               </Link>
@@ -87,8 +95,10 @@ function Login() {
                 <br />
               </div>
               <div className="mt-4 flex justify-between items-center">
-                <button className="btn btn-outline btn-dark text-white rounded-md"
-                onClick={() => document.getElementById("my_modal_3").colse()}>
+                <button
+                  className="btn btn-outline btn-dark text-white rounded-md"
+                  onClick={() => document.getElementById("my_modal_3").close()}
+                >
                   Login
                 </button>
                 <p>
